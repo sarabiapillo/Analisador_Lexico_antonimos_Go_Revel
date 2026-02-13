@@ -1,0 +1,23 @@
+{{set . "title" "Login"}}
+{{template "header.html" .}}
+
+<div class="container">
+  <h2>Login</h2>
+  {{template "flash.html" .}}
+
+  <form action="/login" method="POST">
+    <label>Usuario:</label>
+    <input type="text" name="username" required>
+
+    <label>Contraseña:</label>
+    <input type="password" name="password" required>
+
+    <label>
+      <input type="checkbox" name="remember"> Recordarme
+    </label>
+
+    <button type="submit">Iniciar Sesión</button>
+  </form>
+</div>
+
+{{template "footer.html" .}}

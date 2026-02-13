@@ -1,0 +1,353 @@
+{{set . "title" "Resultados del Análisis de Antónimos"}}
+{{template "header.html" .}}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  .lexer-container {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+  }
+  
+  .lexer-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px 10px 0 0;
+    margin: -40px -40px 30px -40px;
+    text-align: center;
+  }
+  
+  .lexer-header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    font-weight: 700;
+  }
+  
+  .lexer-header .lead {
+    margin: 10px 0 0 0;
+    font-size: 1.1em;
+    opacity: 0.9;
+  }
+
+  .estadisticas {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+  }
+
+  .estadisticas h3 {
+    margin-top: 0;
+    font-weight: 700;
+  }
+
+  .stat-item {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 15px;
+    margin: 10px 0;
+  }
+
+  .stat-item .stat-label {
+    font-size: 0.9em;
+    opacity: 0.9;
+    display: block;
+  }
+
+  .stat-item .stat-value {
+    font-size: 2em;
+    font-weight: 700;
+    display: block;
+  }
+
+  .codigo-panel {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+  }
+
+  .codigo-panel h3 {
+    color: white;
+    margin-top: 0;
+    font-weight: 700;
+  }
+
+  .codigo-panel pre {
+    background-color: #34495e;
+    color: #ecf0f1;
+    border: none;
+    border-radius: 8px;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .resultado-panel {
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .panel-verbos {
+    border: 2px solid #2ecc71;
+  }
+
+  .panel-verbos .panel-heading {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+
+  .panel-adjetivos {
+    border: 2px solid #f39c12;
+  }
+
+  .panel-adjetivos .panel-heading {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+
+  .panel-title {
+    font-weight: 600;
+    font-size: 1.3em;
+    margin: 0;
+  }
+
+  .table {
+    margin-bottom: 0;
+  }
+
+  .table thead {
+    background-color: #34495e;
+    color: white;
+  }
+
+  .table thead th {
+    font-weight: 600;
+    padding: 15px;
+    border: none;
+  }
+
+  .table tbody tr {
+    transition: all 0.3s ease;
+  }
+
+  .table tbody tr:hover {
+    background-color: #f8f9fa;
+    transform: scale(1.01);
+  }
+
+  .table tbody td {
+    padding: 12px 15px;
+    vertical-align: middle;
+  }
+
+  .badge-antonimo {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 1em;
+    font-weight: 600;
+  }
+
+  .badge-posicion {
+    background-color: #95a5a6;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+  }
+
+  .palabra-principal {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.1em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 12px 40px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  .glyphicon {
+    margin-right: 8px;
+  }
+
+  .no-antonimos {
+    text-align: center;
+    padding: 30px;
+    color: #7f8c8d;
+    font-style: italic;
+  }
+</style>
+
+<div class="container lexer-container">
+  <div class="lexer-header">
+    <h1><span class="glyphicon glyphicon-ok-sign"></span> Resultados del Análisis</h1>
+    <p class="lead">Palabras con antónimos identificados</p>
+  </div>
+
+  {{template "flash.html" .}}
+
+  <!-- Estadísticas -->
+  <div class="estadisticas">
+    <h3><span class="glyphicon glyphicon-stats"></span> Estadísticas del Análisis</h3>
+    <div class="row">
+      <div class="col-md-3">
+        <div class="stat-item">
+          <span class="stat-label">Total de Palabras</span>
+          <span class="stat-value">{{.estadisticas.TotalPalabras}}</span>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-item">
+          <span class="stat-label">Con Antónimos</span>
+          <span class="stat-value">{{.estadisticas.TotalConAntonimos}}</span>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-item">
+          <span class="stat-label">Verbos</span>
+          <span class="stat-value">{{.estadisticas.TotalVerbos}}</span>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-item">
+          <span class="stat-label">Adjetivos</span>
+          <span class="stat-value">{{.estadisticas.TotalAdjetivos}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Texto Original -->
+  <div class="codigo-panel">
+    <h3><span class="glyphicon glyphicon-file"></span> Texto Analizado</h3>
+    <pre>{{.texto}}</pre>
+  </div>
+
+  <!-- Verbos con Antónimos -->
+  <div class="resultado-panel panel-verbos">
+    <div class="panel-heading">
+      <h3 class="panel-title">
+        <span class="glyphicon glyphicon-transfer"></span> Verbos con Antónimos ({{len .verbos}})
+      </h3>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      {{if .verbos}}
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Palabra</th>
+            <th>Antónimo</th>
+            <th>Ubicación</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range $index, $palabra := .verbos}}
+          <tr>
+            <td>{{$index}}</td>
+            <td><span class="palabra-principal">{{$palabra.Palabra}}</span></td>
+            <td><span class="badge-antonimo">{{$palabra.Antonimo}}</span></td>
+            <td>
+              <span class="badge-posicion">
+                <span class="glyphicon glyphicon-map-marker"></span>
+                Línea {{$palabra.Linea}}, Pos {{$palabra.Posicion}}
+              </span>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="no-antonimos">
+        <span class="glyphicon glyphicon-info-sign" style="font-size: 3em; display: block; margin-bottom: 10px;"></span>
+        No se encontraron verbos con antónimos en el texto.
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+  <!-- Adjetivos con Antónimos -->
+  <div class="resultado-panel panel-adjetivos">
+    <div class="panel-heading">
+      <h3 class="panel-title">
+        <span class="glyphicon glyphicon-adjust"></span> Adjetivos con Antónimos ({{len .adjetivos}})
+      </h3>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      {{if .adjetivos}}
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Palabra</th>
+            <th>Antónimo</th>
+            <th>Ubicación</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range $index, $palabra := .adjetivos}}
+          <tr>
+            <td>{{$index}}</td>
+            <td><span class="palabra-principal">{{$palabra.Palabra}}</span></td>
+            <td><span class="badge-antonimo">{{$palabra.Antonimo}}</span></td>
+            <td>
+              <span class="badge-posicion">
+                <span class="glyphicon glyphicon-map-marker"></span>
+                Línea {{$palabra.Linea}}, Pos {{$palabra.Posicion}}
+              </span>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="no-antonimos">
+        <span class="glyphicon glyphicon-info-sign" style="font-size: 3em; display: block; margin-bottom: 10px;"></span>
+        No se encontraron adjetivos con antónimos en el texto.
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+  <!-- Botón para nuevo análisis -->
+  <div style="text-align: center; margin-top: 30px;">
+    <a href="/lexer2" class="btn btn-primary btn-lg">
+      <span class="glyphicon glyphicon-arrow-left"></span> Analizar otro texto
+    </a>
+  </div>
+</div>
+
+{{template "footer.html" .}}

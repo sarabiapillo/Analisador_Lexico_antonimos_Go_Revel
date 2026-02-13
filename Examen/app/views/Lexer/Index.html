@@ -1,0 +1,280 @@
+{{set . "title" "Analizador Léxico"}}
+{{template "header.html" .}}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  .lexer-container {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    margin-top: 30px;
+  }
+  
+  .lexer-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px 10px 0 0;
+    margin: -40px -40px 30px -40px;
+    text-align: center;
+  }
+  
+  .lexer-header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    font-weight: 700;
+  }
+  
+  .lexer-header .lead {
+    margin: 10px 0 0 0;
+    font-size: 1.1em;
+    opacity: 0.9;
+  }
+  
+  .form-group label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+  }
+  
+  #codigo {
+    background-color: #f8f9fa;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    transition: all 0.3s ease;
+  }
+  
+  #codigo:focus {
+    background-color: white;
+    border-color: #667eea;
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 12px 40px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+  
+  .btn-default {
+    background-color: white;
+    border: 2px solid #34495e;
+    color: #34495e;
+    padding: 12px 40px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-default:hover {
+    background-color: #34495e;
+    color: white;
+    transform: translateY(-2px);
+  }
+  
+  .panel-info {
+    border: 2px solid #3498db;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(52, 152, 219, 0.1);
+  }
+  
+  .panel-info .panel-heading {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+  
+  .panel-info .panel-title {
+    font-weight: 600;
+    font-size: 1.2em;
+  }
+  
+  .panel-success {
+    border: 2px solid #2ecc71;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(46, 204, 113, 0.1);
+  }
+  
+  .panel-success .panel-heading {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+  
+  .panel-success .panel-title {
+    font-weight: 600;
+    font-size: 1.2em;
+  }
+  
+  .panel-body {
+    padding: 20px;
+    background-color: #fafafa;
+  }
+  
+  .panel-body ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  
+  .panel-body ul li {
+    margin: 8px 0;
+    color: #2c3e50;
+  }
+  
+  .glyphicon {
+    margin-right: 8px;
+  }
+  
+  .btn-block {
+    margin-top: 15px;
+  }
+</style>
+
+<div class="container lexer-container">
+  <div class="lexer-header">
+    <h1><span class="glyphicon glyphicon-search"></span> Analizador Léxico</h1>
+    <p class="lead">Analiza código PHP y descubre sus tokens</p>
+  </div>
+  
+  {{template "flash.html" .}}
+
+  <form action="/lexer/analizar" method="POST">
+    <div class="form-group">
+      <label for="codigo">
+        <span class="glyphicon glyphicon-file"></span> Código a analizar:
+      </label>
+      <textarea 
+        id="codigo" 
+        name="codigo" 
+        class="form-control" 
+        rows="18" 
+        placeholder="Ejemplo:
+<?php
+// Ejemplo de análisis PHP
+function calcular($a, $b) {
+    if ($a > $b) {
+        return $a + $b;
+    } else {
+        return $a - $b;
+    }
+}
+
+for ($i = 0; $i < 10; $i++) {
+    echo $i;
+}
+
+while ($x < 100) {
+    do {
+        $x = $x + 1;
+    } while ($x < 50);
+}
+?>"
+        required>{{.codigo}}</textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 25px;">
+      <button type="submit" class="btn btn-primary btn-lg">
+        <span class="glyphicon glyphicon-play"></span> Analizar Código
+      </button>
+      
+      <a href="/lexer" class="btn btn-default">
+        <span class="glyphicon glyphicon-refresh"></span> Limpiar
+      </a>
+    </div>
+  </form>
+
+  <hr style="margin: 40px 0; border-color: #e0e0e0;">
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="panel panel-info">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-book"></span> Palabras Reservadas PHP
+          </h3>
+        </div>
+        <div class="panel-body">
+          <p><strong>Estructuras de Control:</strong></p>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li><code>if</code>, <code>else</code>, <code>elseif</code></li>
+            <li><code>for</code>, <code>foreach</code>, <code>while</code>, <code>do</code></li>
+            <li><code>switch</code>, <code>case</code>, <code>break</code></li>
+          </ul>
+          <p><strong>Específicas PHP:</strong></p>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li><code>echo</code>, <code>print</code></li>
+            <li><code>function</code>, <code>class</code></li>
+            <li><code>namespace</code>, <code>use</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="panel panel-success">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-list-alt"></span> Tokens Identificados
+          </h3>
+        </div>
+        <div class="panel-body">
+          <ul style="margin: 0; padding-left: 20px;">
+            <li><strong>Paréntesis de Apertura:</strong> <code>(</code></li>
+            <li><strong>Paréntesis de Cierre:</strong> <code>)</code></li>
+            <li><strong>Llaves:</strong> <code>{ }</code></li>
+            <li><strong>Números:</strong> <code>123</code>, <code>45.67</code></li>
+            <li><strong>Operadores:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></li>
+            <li><strong>Cadenas:</strong> <code>"texto"</code></li>
+            <li><strong>Identificadores:</strong> <code>$variable</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="panel panel-warning">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-info-sign"></span> Palabras Reservadas Java
+          </h3>
+        </div>
+        <div class="panel-body">
+          <p><strong>Estructuras Comunes:</strong></p>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li><code>if</code>, <code>else</code>, <code>while</code></li>
+            <li><code>for</code>, <code>do</code>, <code>switch</code></li>
+          </ul>
+          <p><strong>Específicas Java:</strong></p>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li><code>void</code>, <code>int</code>, <code>float</code></li>
+            <li><code>import</code>, <code>package</code></li>
+            <li><code>synchronized</code>, <code>volatile</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{template "footer.html" .}}

@@ -1,0 +1,13 @@
+# Routes Config
+#
+GET     /               App.Index
+GET     /login          Auth.Login
+POST    /login          Auth.DoLogin
+
+# Analizador Léxico
+GET     /lexer          Lexer.Index
+POST    /lexer/analizar Lexer.Analizar
+
+# Analizador de Antónimos
+GET     /lexer2              Lexer2.Index
+POST    /lexer2/analizar     Lexer2.Analizar

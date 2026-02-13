@@ -1,0 +1,285 @@
+{{set . "title" "Analizador de Antónimos"}}
+{{template "header.html" .}}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  .lexer-container {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    margin-top: 30px;
+  }
+  
+  .lexer-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px 10px 0 0;
+    margin: -40px -40px 30px -40px;
+    text-align: center;
+  }
+  
+  .lexer-header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    font-weight: 700;
+  }
+  
+  .lexer-header .lead {
+    margin: 10px 0 0 0;
+    font-size: 1.1em;
+    opacity: 0.9;
+  }
+  
+  .form-group label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+  }
+  
+  #texto {
+    background-color: #f8f9fa;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 14px;
+    transition: all 0.3s ease;
+  }
+  
+  #texto:focus {
+    background-color: white;
+    border-color: #667eea;
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 12px 40px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+  
+  .btn-default {
+    background-color: white;
+    border: 2px solid #34495e;
+    color: #34495e;
+    padding: 12px 40px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-default:hover {
+    background-color: #34495e;
+    color: white;
+    transform: translateY(-2px);
+  }
+  
+  .panel-info {
+    border: 2px solid #3498db;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(52, 152, 219, 0.1);
+  }
+  
+  .panel-info .panel-heading {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+  
+  .panel-info .panel-title {
+    font-weight: 600;
+    font-size: 1.2em;
+  }
+  
+  .panel-success {
+    border: 2px solid #2ecc71;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(46, 204, 113, 0.1);
+  }
+  
+  .panel-success .panel-heading {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+  
+  .panel-success .panel-title {
+    font-weight: 600;
+    font-size: 1.2em;
+  }
+  
+  .panel-warning {
+    border: 2px solid #f39c12;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(243, 156, 18, 0.1);
+  }
+  
+  .panel-warning .panel-heading {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 15px 20px;
+  }
+  
+  .panel-warning .panel-title {
+    font-weight: 600;
+    font-size: 1.2em;
+  }
+  
+  .panel-body {
+    padding: 20px;
+    background-color: #fafafa;
+  }
+  
+  .panel-body ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  
+  .panel-body ul li {
+    margin: 8px 0;
+    color: #2c3e50;
+  }
+  
+  .glyphicon {
+    margin-right: 8px;
+  }
+  
+  .btn-block {
+    margin-top: 15px;
+  }
+
+  .ejemplo-antonimo {
+    background-color: #ecf0f1;
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin: 3px 0;
+    font-family: 'Courier New', monospace;
+  }
+
+  .ejemplo-antonimo strong {
+    color: #2980b9;
+  }
+
+  .ejemplo-antonimo em {
+    color: #c0392b;
+  }
+</style>
+
+<div class="container lexer-container">
+  <div class="lexer-header">
+    <h1><span class="glyphicon glyphicon-transfer"></span> Analizador de Antónimos</h1>
+    <p class="lead">Identifica palabras y sus antónimos en el texto</p>
+  </div>
+  
+  {{template "flash.html" .}}
+
+  <form action="/lexer2/analizar" method="POST">
+    <div class="form-group">
+      <label for="texto">
+        <span class="glyphicon glyphicon-edit"></span> Texto a analizar:
+      </label>
+      <textarea 
+        id="texto" 
+        name="texto" 
+        class="form-control" 
+        rows="12" 
+        placeholder="Ejemplo:
+La puerta está cerrada, necesito abrirla para entrar.
+El niño es pequeño pero muy feliz.
+Voy a subir las escaleras para encender la luz.
+El examen fue difícil pero el profesor es bueno.
+Vamos a comenzar el proyecto nuevo.
+El día está oscuro y hace frío."
+        required>{{.texto}}</textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 25px;">
+      <button type="submit" class="btn btn-primary btn-lg">
+        <span class="glyphicon glyphicon-search"></span> Analizar Texto
+      </button>
+      
+      <a href="/lexer2" class="btn btn-default">
+        <span class="glyphicon glyphicon-refresh"></span> Limpiar
+      </a>
+    </div>
+  </form>
+
+  <hr style="margin: 40px 0; border-color: #e0e0e0;">
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="panel panel-info">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-transfer"></span> Antónimos de Verbos
+          </h3>
+        </div>
+        <div class="panel-body">
+          <div class="ejemplo-antonimo"><strong>abrir</strong> ↔ <em>cerrar</em></div>
+          <div class="ejemplo-antonimo"><strong>subir</strong> ↔ <em>bajar</em></div>
+          <div class="ejemplo-antonimo"><strong>entrar</strong> ↔ <em>salir</em></div>
+          <div class="ejemplo-antonimo"><strong>encender</strong> ↔ <em>apagar</em></div>
+          <div class="ejemplo-antonimo"><strong>comenzar</strong> ↔ <em>terminar</em></div>
+          <div class="ejemplo-antonimo"><strong>aumentar</strong> ↔ <em>disminuir</em></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="panel panel-success">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-adjust"></span> Antónimos de Adjetivos
+          </h3>
+        </div>
+        <div class="panel-body">
+          <div class="ejemplo-antonimo"><strong>grande</strong> ↔ <em>pequeño</em></div>
+          <div class="ejemplo-antonimo"><strong>alto</strong> ↔ <em>bajo</em></div>
+          <div class="ejemplo-antonimo"><strong>bueno</strong> ↔ <em>malo</em></div>
+          <div class="ejemplo-antonimo"><strong>feliz</strong> ↔ <em>triste</em></div>
+          <div class="ejemplo-antonimo"><strong>rápido</strong> ↔ <em>lento</em></div>
+          <div class="ejemplo-antonimo"><strong>fácil</strong> ↔ <em>difícil</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="panel panel-warning">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-info-sign"></span> Más Antónimos
+          </h3>
+        </div>
+        <div class="panel-body">
+          <div class="ejemplo-antonimo"><strong>claro</strong> ↔ <em>oscuro</em></div>
+          <div class="ejemplo-antonimo"><strong>nuevo</strong> ↔ <em>viejo</em></div>
+          <div class="ejemplo-antonimo"><strong>limpio</strong> ↔ <em>sucio</em></div>
+          <div class="ejemplo-antonimo"><strong>crecer</strong> ↔ <em>decrecer</em></div>
+          <div class="ejemplo-antonimo"><strong>empezar</strong> ↔ <em>finalizar</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{template "footer.html" .}}
